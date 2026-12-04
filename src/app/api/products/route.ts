@@ -97,3 +97,31 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Failed to create product" }, { status: 500 })
   }
 }
+
+export async function PATCH(req: NextRequest) {
+  try {
+    const session = await auth()
+    if (!session?.user || (session.user as any).role !== "ADMIN") {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
+    }
+    const { id, ...data } = await req.json()
+    if (!id) return NextResponse.json({ error: "No id" }, { status: 400 })
+
+    const updated = await prisma.product.update({
+      where: { id },
+      data: {
+        ...(data.name !== undefined && { name: data.name }),
+        ...(data.description !== undefined && { description: data.description }),
+        ...(data.status !== undefined && { status: data.status }),
+        ...(data.stockUnits !== undefined && { stockUnits: data.stockUnits }),
+        ...(data.unitCostPence !== undefined && { unitCostPence: data.unitCostPence }),
+        ...(data.rrpPence !== undefined && { rrpPence: data.rrpPence }),
+        ...(data.cduSize !== undefined && { cduSize: data.cduSize }),
+      },
+    })
+    return NextResponse.json({ success: true, data: updated })
+  } catch (error) {
+    console.error("[PATCH /api/products]", error)
+    return NextResponse.json({ error: "Failed to update" }, { status: 500 })
+  }
+}
