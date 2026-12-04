@@ -10,6 +10,24 @@ export default function AdminProductsPage() {
 
   const deleteProductMutation = useMutation({
     mutationFn: async (id: string) => {
+      await fetch(`/api/products/${id}`, { method: "DELETE" })
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-products"] }),
+  })
+
+  const deleteZeroStockMutation = useMutation({
+    mutationFn: async () => {
+      const r = await fetch("/api/admin/products/delete-zero-stock", { method: "DELETE" })
+      return r.json()
+    },
+    onSuccess: (data: any) => {
+      qc.invalidateQueries({ queryKey: ["admin-products"] })
+      alert(`Removed ${data.deleted} zero-stock products`)
+    },
+  })
+
+  const deleteProductMutation = useMutation({
+    mutationFn: async (id: string) => {
       const r = await fetch(`/api/products/${id}`, { method: "DELETE" })
       return r.json()
     },
@@ -169,6 +187,12 @@ export default function AdminProductsPage() {
         </div>
         <div style={{display:"flex",gap:8}}>
           <button style={S.btnGhost} onClick={handleExport}>📥 Export Report</button>
+          <button
+            onClick={() => { if (confirm("Remove ALL zero-stock products? This cannot be undone.")) deleteZeroStockMutation.mutate() }}
+            disabled={deleteZeroStockMutation.isPending}
+            style={{...S.btnGhost, borderColor:"#fca5a5", color:"#e11d48", background:"#fff1f4"}}>
+            {deleteZeroStockMutation.isPending ? "Removing…" : "🗑 Remove Zero Stock"}
+          </button>
           <button style={S.btnPink} onClick={()=>setShowCreate(true)}>+ Add Product</button>
         </div>
       </div>
@@ -182,7 +206,7 @@ export default function AdminProductsPage() {
       <div style={S.tbl}>
         <table style={{width:"100%",borderCollapse:"collapse"}}>
           <thead>
-            <tr>{["Image","Product","SKU","Type","Unit Cost","CDU","RRP","Stock","Status",""].map(h=><th key={h} style={S.th}>{h}</th>)}</tr>
+            <tr>{["Image","Product","SKU","Type","Unit Cost","CDU","RRP","Stock","Status","",""].map(h=><th key={h} style={S.th}>{h}</th>)}</tr>
           </thead>
           <tbody>
             {isLoading
@@ -224,6 +248,16 @@ export default function AdminProductsPage() {
                     </select>
                   </td>
                   <td style={S.td}><button style={S.btnSm} onClick={()=>openEdit(p)}>✏️ Edit</button></td>
+                  <td style={{...S.td,textAlign:"center" as const}}>
+                    {(p.stockUnits === 0) && (
+                      <button
+                        onClick={() => { if (confirm(`Remove "${p.name}"?`)) deleteProductMutation.mutate(p.id) }}
+                        disabled={deleteProductMutation.isPending}
+                        style={{padding:"4px 10px",borderRadius:99,border:"none",background:"#fff1f4",color:"#e11d48",fontSize:11,fontWeight:600,cursor:"pointer",whiteSpace:"nowrap" as const}}>
+                        Remove
+                      </button>
+                    )}
+                  </td>
                 </tr>
               ))
             }
