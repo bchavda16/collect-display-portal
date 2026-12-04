@@ -50,7 +50,7 @@ export default function AdminProductsPage() {
   const { data, isLoading } = useQuery({
     queryKey: ["admin-products", search, page],
     queryFn: async () => {
-      const p = new URLSearchParams({ page: String(page), limit: "20", ...(search&&{search}) })
+      const p = new URLSearchParams({ page: "1", limit: "9999", ...(search&&{search}) })
       const r = await fetch("/api/products?"+p); return r.json()
     },
   })
@@ -248,10 +248,10 @@ export default function AdminProductsPage() {
         </table>
         {totalPages>1 && (
           <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"12px 16px",borderTop:"1px solid rgba(0,0,0,.08)"}}>
-            <span style={{fontSize:13,color:"#8888AA"}}>Page {page} of {totalPages}</span>
+            
             <div style={{display:"flex",gap:8}}>
-              <button style={{...S.btnGhost,padding:"5px 10px",fontSize:12}} onClick={()=>setPage(p=>Math.max(1,p-1))} disabled={page===1}>← Prev</button>
-              <button style={{...S.btnGhost,padding:"5px 10px",fontSize:12}} onClick={()=>setPage(p=>Math.min(totalPages,p+1))} disabled={page===totalPages}>Next →</button>
+              
+              
             </div>
           </div>
         )}
