@@ -26,16 +26,7 @@ export default function AdminProductsPage() {
     },
   })
 
-  const deleteZeroStockMutation = useMutation({
-    mutationFn: async () => {
-      const r = await fetch("/api/admin/products/delete-zero-stock", { method: "DELETE" })
-      return r.json()
-    },
-    onSuccess: (data) => {
-      qc.invalidateQueries({ queryKey: ["admin-products"] })
-      alert(`Removed ${data.deleted} zero-stock products`)
-    },
-  })
+
   const [search, setSearch] = useState("")
   const [asOf, setAsOf] = useState("")
   const [page, setPage] = useState(1)
