@@ -26,14 +26,6 @@ export default function AdminProductsPage() {
     },
   })
 
-  const deleteProductMutation = useMutation({
-    mutationFn: async (id: string) => {
-      const r = await fetch(`/api/products/${id}`, { method: "DELETE" })
-      return r.json()
-    },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-products"] }),
-  })
-
   const deleteZeroStockMutation = useMutation({
     mutationFn: async () => {
       const r = await fetch("/api/admin/products/delete-zero-stock", { method: "DELETE" })
