@@ -7,6 +7,25 @@ const formatCurrency = (pence: number) => new Intl.NumberFormat("en-GB", { style
 
 export default function AdminProductsPage() {
   const qc = useQueryClient()
+
+  const deleteProductMutation = useMutation({
+    mutationFn: async (id: string) => {
+      const r = await fetch(`/api/products/${id}`, { method: "DELETE" })
+      return r.json()
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["admin-products"] }),
+  })
+
+  const deleteZeroStockMutation = useMutation({
+    mutationFn: async () => {
+      const r = await fetch("/api/admin/products/delete-zero-stock", { method: "DELETE" })
+      return r.json()
+    },
+    onSuccess: (data) => {
+      qc.invalidateQueries({ queryKey: ["admin-products"] })
+      alert(`Removed ${data.deleted} zero-stock products`)
+    },
+  })
   const [search, setSearch] = useState("")
   const [asOf, setAsOf] = useState("")
   const [page, setPage] = useState(1)
