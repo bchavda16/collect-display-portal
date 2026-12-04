@@ -8,11 +8,24 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
     return NextResponse.json({ error: "Forbidden" }, { status: 403 })
   }
   try {
+    // Check if product has order history
+    const orderItems = await prisma.orderItem.count({ where: { productId: params.id } })
+    if (orderItems > 0) {
+      // Soft delete — mark discontinued instead
+      await prisma.product.update({
+        where: { id: params.id },
+        data: { status: "DISCONTINUED", stockUnits: 0 }
+      })
+      return NextResponse.json({ success: true, softDeleted: true })
+    }
+    // Hard delete — no order history
     await prisma.productImage.deleteMany({ where: { productId: params.id } })
     await prisma.savedBasketItem.deleteMany({ where: { productId: params.id } })
+    await prisma.productOffer.deleteMany({ where: { productId: params.id } })
     await prisma.product.delete({ where: { id: params.id } })
-    return NextResponse.json({ success: true })
+    return NextResponse.json({ success: true, softDeleted: false })
   } catch (e) {
+    console.error("[DELETE /api/products/[id]]", e)
     return NextResponse.json({ error: "Failed to delete" }, { status: 500 })
   }
 }

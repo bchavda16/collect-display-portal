@@ -22,7 +22,7 @@ export default function AdminProductsPage() {
     },
     onSuccess: (data: any) => {
       qc.invalidateQueries({ queryKey: ["admin-products"] })
-      alert(`Removed ${data.deleted} zero-stock products`)
+      alert(`Removed ${data.deleted} products, marked ${data.discontinued ?? 0} as Discontinued (have order history)`)
     },
   })
 
