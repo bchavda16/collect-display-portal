@@ -54,20 +54,26 @@ export async function POST(req: NextRequest) {
     }
   }
 
-  const order = await prisma.order.create({
-    data: {
-      orderNumber,
-      retailerId: finalRetailerId,
-      poReference: poReference || null,
-      deliveryNotes: deliveryNotes || null,
-      subtotalPence,
-      vatPence,
-      totalPence,
-      isRead: true,
-      items: { create: itemsData },
-      statusHistory: { create: { status: "PLACED", note: "Order created manually by admin" } },
-    },
-    include: { items: true, retailer: true },
+  const order = await prisma.$transaction(async (tx) => {
+    const newOrder = await tx.order.create({
+      data: {
+        orderNumber,
+        retailerId: finalRetailerId,
+        poReference: poReference || null,
+        deliveryNotes: deliveryNotes || null,
+        subtotalPence,
+        vatPence,
+        totalPence,
+        isRead: true,
+        items: { create: itemsData },
+        statusHistory: { create: { status: "PLACED", note: "Order created manually by admin" } },
+      },
+      include: { items: true, retailer: true },
+    })
+    for (const item of itemsData) {
+      await tx.product.update({ where: { id: item.productId }, data: { stockUnits: { decrement: item.quantity } } })
+    }
+    return newOrder
   })
 
   return NextResponse.json({ success: true, data: order }, { status: 201 })
