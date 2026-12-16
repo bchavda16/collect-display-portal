@@ -193,6 +193,7 @@ export default function StockPage() {
                   <div className="sp-name">{p.name}</div>
                   <div className="sp-price-row">
                     <span className="sp-price">{fmt(p.unitCostPence)}<span style={{fontSize:11,fontWeight:400,color:"#8e8e93"}}>/unit</span></span>
+                    {p.rrpPence > 0 && <span style={{fontSize:11,color:"#8e8e93",marginLeft:6}}>RRP {fmt(p.rrpPence)}</span>}
                     {!unavailable && <span className={lowStock?"sp-stock-low":"sp-stock-ok"}>{lowStock?`${p.stockUnits} left`:"In stock"}</span>}
                   </div>
                   {!unavailable && (
